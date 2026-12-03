@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <title>$50 Kindness Challenge</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Tap the picture for the details.">
 <meta property="og:site_name" content="Kindness Challenge">
 <meta property="og:title" content="$50 Kindness Challenge">
@@ -17,17 +17,128 @@
 <meta name="twitter:title" content="$50 Kindness Challenge">
 <meta name="twitter:description" content="Tap the picture for the details.">
 <meta name="twitter:image" content="https://paulkropatsch.github.io/checkin/kindness/og-image.jpg">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#F6EFE0;color:#2A2118;font-family:Georgia,"Times New Roman",serif}
+#cover{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;cursor:pointer;border:0;width:100%;color:#F6EFE0;font-family:Georgia,serif;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse at 50% 30%,#a42626 0%,#7A1C1C 45%,#1C3A2C 100%)}
+#cover::before{content:"";position:absolute;inset:10px;border:2px solid #C4A04A;border-radius:18px;pointer-events:none}
+#cover::after{content:"";position:absolute;inset:18px;border:1px solid rgba(196,160,74,.55);border-radius:12px;pointer-events:none}
+#cover img{width:min(82vw,520px);max-height:44vh;object-fit:cover;border-radius:14px;border:3px solid #C4A04A;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#cover .eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#E4C877}
+#cover .cta{font-size:clamp(24px,7vw,36px);font-weight:700;text-align:center;line-height:1.2}
+#cover .sub{font-size:15px;font-style:italic;color:#E9DFC6}
+#cover .pill{margin-top:4px;padding:12px 30px;border-radius:30px;background:#C4A04A;color:#1C3A2C;font-weight:700;font-size:17px}
+#content{display:none}
+#content.show{display:block}
+.hero{width:100%;display:block;max-height:60vh;object-fit:contain;background:#1C3A2C}
+.inner{max-width:720px;margin:0 auto;padding:28px 20px 90px}
+.eyebrow2{margin:0 0 10px;text-align:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#7A1C1C;font-weight:600}
+h1{margin:0;text-align:center;font-size:30px;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;color:#7A1C1C}
+.rule{height:1px;background:#C4A04A;margin:22px auto;max-width:300px;position:relative}
+.rule::after{content:"\2726";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#F6EFE0;padding:0 10px;color:#C4A04A}
+.intro{text-align:center;font-style:italic;font-size:17px;line-height:1.55;margin:6px 0 0}
+h2{margin:36px 0 14px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#7A1C1C;text-align:center;font-weight:600}
+p.body{font-size:16px;line-height:1.6;margin:0 0 16px}
+blockquote{margin:20px 0;padding:4px 0 4px 16px;border-left:3px solid #C4A04A}
+blockquote p{margin:0;font-size:18px;line-height:1.55;font-style:italic;color:#1C3A2C}
+blockquote cite{display:block;margin-top:12px;font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8A6A2A;font-weight:600}
+.prayer{border:1px solid #C4A04A;border-radius:12px;padding:6px 18px 20px;background:#EFE4D0}
+.prayer h2{margin-top:16px}
+.prayer p{margin:0;font-style:italic;color:#1C3A2C;text-align:center;line-height:1.6}
+.card{display:flex;gap:14px;align-items:flex-start;background:#EFE4D0;border:1px solid #C4A04A;border-radius:12px;padding:14px 16px;margin:0 0 10px}
+.card .n{min-width:28px;font-size:13px;letter-spacing:.06em;color:#7A1C1C;font-weight:600;padding-top:2px}
+.card .t{font-size:16px;line-height:1.45}
+.close{text-align:center;font-style:italic;font-size:17px;line-height:1.55;color:#1C3A2C;margin:0}
+.sign{text-align:center;font-style:italic;font-size:20px;line-height:1.4;color:#7A1C1C;margin:18px 0 0}
+.credit{margin:22px 0 0;font-size:11px;line-height:1.5;color:#8A6A2A;text-align:center}
+#mute{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:8px;padding:11px 16px;border-radius:26px;border:2px solid #C4A04A;background:#7A1C1C;color:#F6EFE0;font:600 15px Georgia,serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#mute.show{display:flex}
+</style>
+</head>
+<body>
+<button id="cover" type="button" aria-label="Tap to open your gift">
+<span class="eyebrow">A Christmas present from Dad</span>
+<img src="gift.jpg" alt="A wrapped Christmas gift with a red ribbon">
+<span class="cta">Tap to open your gift &#127873;</span>
+<span class="sub">Music on. Merry Christmas.</span>
+<span class="pill">Open</span>
+</button>
+
+<audio id="music" playsinline preload="auto" loop src="good-king-wenceslas-1923.mp3"></audio>
+<button id="mute" type="button" aria-label="Mute music" aria-pressed="false"><span id="muteIcon">&#128266;</span><span id="muteLabel">Mute</span></button>
+
+<main id="content">
+<img class="hero" src="nativity-hero.jpg" alt="The Star of Bethlehem shining over the Holy Family in a wooden stable">
+<div class="inner">
+<p class="eyebrow2">A Christmas present for Dad</p>
+<h1>Dad's Christmas Present</h1>
+<div class="rule"></div>
+<p class="intro">Dad's Christmas Present: The $50 Kindness Challenge &mdash; this year, instead of buying Dad a gift, he's handing you two fifty-dollar bills and a mission. What you send back is his present.</p>
+
+<h2>A Note on Generosity</h2>
+<p class="body">At Christmas we remember that Christ was born poor in a stable. This challenge asks you to look for him now in the humble and the overlooked, and to give as if you were giving to him.</p>
+<blockquote><p>And the king will say to them in reply, &lsquo;Amen, I say to you, whatever you did for one of these least brothers of mine, you did for me.&rsquo;</p><cite>Matthew 25:40, NABRE</cite></blockquote>
+<p class="body">The Church calls such care the Corporal Works of Mercy. Handing a stranger fifty dollars will not accomplish all of them, but it is a small modern act in the same spirit.</p>
+<blockquote><p>The corporal works of mercy consist especially in feeding the hungry, sheltering the homeless, clothing the naked, visiting the sick and imprisoned, and burying the dead. Among all these, giving alms to the poor is one of the chief witnesses to fraternal charity: it is also a work of justice pleasing to God.</p><cite>Catechism of the Catholic Church, no. 2447</cite></blockquote>
+<p class="body">Give it in secret, as the rules already ask &mdash; no note, and no name on the gift.</p>
+<blockquote><p>But when you give alms, do not let your left hand know what your right is doing, so that your almsgiving may be secret. And your Father who sees in secret will repay you.</p><cite>Matthew 6:3&ndash;4, NABRE</cite></blockquote>
+<p class="body">And give it gladly.</p>
+<blockquote><p>Each must do as already determined, without sadness or compulsion, for God loves a cheerful giver.</p><cite>2 Corinthians 9:7, NABRE</cite></blockquote>
+<div class="prayer"><h2>A prayer</h2><p>Lord Jesus, you were born poor in a stable and still hide yourself in the stranger. Give us eyes to see you, hands ready to give in secret, and hearts that expect nothing in return. Amen.</p></div>
+
+<h2>The rules</h2>
+<div class="card"><div class="n">01</div><div class="t">Each of you gets two $50 bills, with these instructions.</div></div>
+<div class="card"><div class="n">02</div><div class="t">You have to give the money away. You can't keep it.</div></div>
+<div class="card"><div class="n">03</div><div class="t">It can't pay for a service, and it can't be a tip or gratuity.</div></div>
+<div class="card"><div class="n">04</div><div class="t">Give it to someone who was extra cheerful or kind for no reason connected to you, like someone having a bad day who's still nice anyway.</div></div>
+<div class="card"><div class="n">05</div><div class="t">Not to a panhandler.</div></div>
+<div class="card"><div class="n">06</div><div class="t">Not to a church, charity or any organization. Only to a person.</div></div>
+<div class="card"><div class="n">07</div><div class="t">It has to be a truly random act of kindness, to someone who didn't do anything for you.</div></div>
+<div class="card"><div class="n">08</div><div class="t">Hand it over in person. Cash only, no Venmo, and no note saying who it's from.</div></div>
+<div class="card"><div class="n">09</div><div class="t">You owe Dad one sentence about who got it and why.</div></div>
+<div class="card"><div class="n">10</div><div class="t">Aim for someone who seems happy but probably isn't well off, so it actually means something to them and isn't just a pleasant moment.</div></div>
+<h2>Examples of who qualifies</h2>
+<div class="card"><div class="n">1</div><div class="t">A cheerful crossing guard who waves at every car with a big smile and is probably stretching her paycheck, so you pull over and hand her the fifty.</div></div>
+<div class="card"><div class="n">2</div><div class="t">A guy who mows lawns for cash around the neighborhood, always upbeat, so you catch him between houses and press the bills into his hand.</div></div>
+<div class="card"><div class="n">3</div><div class="t">A woman selling tamales from a cooler on a busy corner every Friday, always laughing with customers, so you don't buy anything, you just hand her the fifty.</div></div>
+<div class="card"><div class="n">4</div><div class="t">A janitor in your office building who hums while he works and says good morning to everybody, so you find him in the break room and hand him the cash.</div></div>
+<div class="card"><div class="n">5</div><div class="t">A guy who walks dogs for a living in your area, always grinning, so you stop him on the sidewalk and hand him the fifty.</div></div>
+<div class="rule"></div>
+<p class="close">You don't need to buy Dad anything for Christmas. Your one or two sentences about who received it, and why, are the only present he wants.</p>
+<p class="sign">Love,<br>Paul Kropatsch</p>
+<p class="credit">Scripture from the New American Bible, Revised Edition (USCCB). Catechism of the Catholic Church, no. 2447.</p>
+<p class="credit">Music: &ldquo;Good King Wenceslas&rdquo; (excerpt), sung by Gwilym Wigley, Glyn Dowell, Robert Howe &amp; David Brazell, male quartet with orchestra, Aco G-15306, 1923. Public domain in the U.S. (published 1923). Source: <a href="https://archive.org/details/78_good-king-wenceslas_gwilym-wigley-glyn-dowell-robert-howe-david-brazell_gbia3012540a" style="color:#8A6A2A">Internet Archive, Great 78 Project</a>.</p>
+<p class="credit"><a href="https://cursor.com/canvas/store-7fcb3f7f-f045-437c-b532-93d2ddccd3b6/7c1e985b-947b-49bf-b191-609914b5d3e7" style="color:#8A6A2A">Also available as a Canvas page</a></p>
+</div>
+</main>
+
 <script>
 (function(){
-  var u="https://cursor.com/canvas/store-7fcb3f7f-f045-437c-b532-93d2ddccd3b6/7c1e985b-947b-49bf-b191-609914b5d3e7";
-  window.__u=u;
-  setTimeout(function(){location.replace(u);},1500);
+  var audio=document.getElementById("music"),cover=document.getElementById("cover"),
+      content=document.getElementById("content"),mute=document.getElementById("mute"),
+      icon=document.getElementById("muteIcon"),label=document.getElementById("muteLabel"),opened=false;
+  function sync(){
+    var m=audio.muted;
+    icon.textContent=m?"\uD83D\uDD07":"\uD83D\uDD0A";
+    label.textContent=m?"Unmute":"Mute";
+    mute.setAttribute("aria-pressed",m?"true":"false");
+    mute.setAttribute("aria-label",m?"Unmute music":"Mute music");
+  }
+  function openGift(e){
+    if(opened)return; opened=true;
+    if(e&&e.preventDefault)e.preventDefault();
+    try{var p=audio.play(); if(p&&p.catch)p.catch(function(){});}catch(x){}
+    cover.style.display="none";
+    content.className="show";
+    mute.className="show";
+    window.scrollTo(0,0);
+  }
+  cover.addEventListener("pointerup",openGift);
+  cover.addEventListener("touchend",openGift);
+  cover.addEventListener("click",openGift);
+  mute.addEventListener("click",function(){audio.muted=!audio.muted;sync();});
+  sync();
 })();
 </script>
-</head>
-<body style="margin:0;background:#1a1410;font-family:-apple-system,Roboto,sans-serif;text-align:center">
-<a id="go" href="https://cursor.com/canvas/store-7fcb3f7f-f045-437c-b532-93d2ddccd3b6/7c1e985b-947b-49bf-b191-609914b5d3e7" style="display:block;color:#fff;text-decoration:none;padding:16px">
-<img src="gift.jpg" alt="$50 Kindness Challenge: tap for the details" style="width:100%;max-width:540px;border-radius:12px"><br>
-<span style="display:inline-block;margin:18px 0;padding:16px 36px;background:#7a1f2b;border-radius:30px;font-size:20px;font-weight:600">Tap for the details</span>
-</a>
 </body></html>
