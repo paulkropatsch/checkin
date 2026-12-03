@@ -54,6 +54,7 @@ blockquote cite{display:block;margin-top:12px;font-style:normal;font-size:11px;l
 .credit{margin:22px 0 0;font-size:11px;line-height:1.5;color:#8A6A2A;text-align:center}
 #mute{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:8px;padding:11px 16px;border-radius:26px;border:2px solid #C4A04A;background:#7A1C1C;color:#F6EFE0;font:600 15px Georgia,serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #mute.show{display:flex}
+#ytwrap{position:fixed;left:-180px;bottom:0;width:160px;height:90px;overflow:hidden;opacity:0.02;z-index:1;pointer-events:none}
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@ blockquote cite{display:block;margin-top:12px;font-style:normal;font-size:11px;l
 <span class="pill">Open</span>
 </button>
 
-<audio id="music" playsinline preload="auto" loop src="silver-threads-mccormack-1912.mp3"></audio>
+<div id="ytwrap"><div id="ytplayer"></div></div>
 <button id="mute" type="button" aria-label="Mute music" aria-pressed="false"><span id="muteIcon">&#128266;</span><span id="muteLabel">Mute</span></button>
 
 <main id="content">
@@ -108,36 +109,59 @@ blockquote cite{display:block;margin-top:12px;font-style:normal;font-size:11px;l
 <div class="rule"></div>
 <p class="close">You don't need to buy Dad anything for Christmas. Your one or two sentences about who received it, and why, are the only present he wants.</p>
 <p class="credit">Scripture from the New American Bible, Revised Edition (USCCB). Catechism of the Catholic Church, no. 2447.</p>
-<p class="credit">Music: &ldquo;Silver Threads Among the Gold&rdquo; (H. P. Danks / Eben E. Rexford), sung by John McCormack with the Victor Orchestra, recorded April 5, 1912. Public domain in the U.S. (<a href="https://creativecommons.org/publicdomain/mark/1.0/" style="color:#8A6A2A">CC Public Domain Mark 1.0</a>; Music Modernization Act). Source: <a href="https://archive.org/details/loc-jukebox-259816-silver-threads-among-the-gold" style="color:#8A6A2A">Library of Congress National Jukebox via Internet Archive</a>.</p>
+<p class="credit">Music: &ldquo;Peace Prayer&rdquo; (Prayer of St. Francis) by John Michael Talbot, official YouTube upload (John Michael Talbot - Topic; from the album Come To The Quiet, Sparrow Records). <a href="https://www.youtube.com/watch?v=6-N5UOQLbUw" style="color:#8A6A2A">Watch on YouTube</a>.</p>
 </div>
 </main>
 
 <script>
-(function(){
-  var audio=document.getElementById("music"),cover=document.getElementById("cover"),
-      content=document.getElementById("content"),mute=document.getElementById("mute"),
-      icon=document.getElementById("muteIcon"),label=document.getElementById("muteLabel"),opened=false;
-  function sync(){
-    var m=audio.muted;
-    icon.textContent=m?"\uD83D\uDD07":"\uD83D\uDD0A";
-    label.textContent=m?"Unmute":"Mute";
-    mute.setAttribute("aria-pressed",m?"true":"false");
-    mute.setAttribute("aria-label",m?"Unmute music":"Mute music");
-  }
-  function openGift(e){
-    if(opened)return; opened=true;
-    if(e&&e.preventDefault)e.preventDefault();
-    try{var p=audio.play(); if(p&&p.catch)p.catch(function(){});}catch(x){}
-    cover.style.display="none";
-    content.className="show";
-    mute.className="show";
-    window.scrollTo(0,0);
-  }
-  cover.addEventListener("pointerup",openGift);
-  cover.addEventListener("touchend",openGift);
-  cover.addEventListener("click",openGift);
-  mute.addEventListener("click",function(){audio.muted=!audio.muted;sync();});
+var YT_ID="6-N5UOQLbUw";
+var player=null, playerReady=false, opened=false, musicMuted=false, wantPlay=false;
+var cover=document.getElementById("cover"), content=document.getElementById("content"),
+    mute=document.getElementById("mute"), icon=document.getElementById("muteIcon"),
+    label=document.getElementById("muteLabel");
+function sync(){
+  icon.textContent=musicMuted?"\uD83D\uDD07":"\uD83D\uDD0A";
+  label.textContent=musicMuted?"Unmute":"Mute";
+  mute.setAttribute("aria-pressed",musicMuted?"true":"false");
+  mute.setAttribute("aria-label",musicMuted?"Unmute music":"Mute music");
+}
+function startMusic(){
+  if(!player||!playerReady||typeof player.playVideo!=="function")return;
+  if(musicMuted)return;
+  try{player.playVideo();}catch(x){}
+}
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player("ytplayer",{
+    videoId:YT_ID,
+    width:160,height:90,
+    playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,fs:0,disablekb:1,origin:location.origin},
+    events:{
+      onReady:function(){playerReady=true; if(opened&&!musicMuted) startMusic();},
+      onError:function(e){console.log("yt error",e&&e.data);}
+    }
+  });
+}
+function openGift(e){
+  if(opened)return; opened=true;
+  if(e&&e.preventDefault)e.preventDefault();
+  startMusic();
+  cover.style.display="none";
+  content.className="show";
+  mute.className="show";
+  window.scrollTo(0,0);
+}
+cover.addEventListener("pointerup",openGift);
+cover.addEventListener("touchend",openGift);
+cover.addEventListener("click",openGift);
+mute.addEventListener("click",function(){
+  musicMuted=!musicMuted;
+  try{
+    if(musicMuted){ if(player&&player.pauseVideo) player.pauseVideo(); }
+    else { if(player&&player.playVideo) player.playVideo(); }
+  }catch(x){}
   sync();
-})();
+});
+sync();
 </script>
+<script src="https://www.youtube.com/iframe_api"></script>
 </body></html>
